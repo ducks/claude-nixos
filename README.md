@@ -18,6 +18,54 @@ This repo provides a `nix-shell` environment that runs the official installer
 and patches the binary on the way in using `patchelf`, so the installed
 `claude` works the same as on any FHS distro.
 
+## Prerequisites
+
+This shell relies on [nix-ld](https://github.com/nix-community/nix-ld) to resolve
+Claude Code's hardcoded `/lib64/ld-linux-x86-64.so.2` interpreter. No `patchelf`
+happens here — the binary runs unmodified, so nix-ld has to be enabled system-wide
+before this shell will work.
+
+Add to `/etc/nixos/configuration.nix`:
+
+```nix
+programs.nix-ld.enable = true;
+```
+
+Then rebuild:
+
+```bash
+sudo nixos-rebuild switch
+```
+
+Verify it's active:
+
+```bash
+echo $NIX_LD
+# should print a /nix/store/...-ld-linux-x86-64.so.2 path
+```
+
+If Claude Code fails later with a missing shared library (rather than the
+"could not start dynamically linked executable" error), you'll also need to
+extend the libraries nix-ld exposes, e.g.:
+
+```nix
+programs.nix-ld.libraries = with pkgs; [
+  stdenv.cc.cc
+  zlib
+  openssl
+  curl
+  sqlite
+  xz
+];
+```
+
+then `sudo nixos-rebuild switch` again.
+
+This is a one-time, system-level step — it isn't something `shell.nix` can set up
+on its own, since writing to `/lib64/ld-linux-x86-64.so.2` requires root and a
+system rebuild, not just an unprivileged `nix-shell`.
+
+
 ## Usage
 
 ```bash
