@@ -135,7 +135,7 @@ WRAPPER_EOF
 
     echo ""
     echo "Claude Code NixOS shell"
-    echo "Linker: $CLAUDE_NIXOS_LINKER"
+    echo "Runtime: nix-ld"
     echo ""
     echo "Commands:"
     echo "  install_claude_fixed [stable|latest|VERSION]"
